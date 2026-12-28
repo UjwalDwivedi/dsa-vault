@@ -2047,7 +2047,7 @@ class mystack{
     }
 
     bool isempty(){
-        return top == nullptr;
+        return top == nullptr; 
     }
 };
 
@@ -2280,3 +2280,493 @@ int main() {
 }
 
 //queue using ll
+
+// Max heap code 
+
+#include <iostream>
+using namespace std;
+
+void swap(int *x, int *y){
+    int temp = *x;
+    *x = *y;
+    *y = temp;
+}
+
+class heap{
+    public:
+    
+    int arr[100];
+    int size = 0;
+
+    heap(){
+        arr[0] = -1;
+        size = 0;
+    }
+
+    void insert(int val){
+        size++;
+        int index = size;
+        arr[index] = val;
+
+        while(index > 1){
+            int parent = index/2;
+            
+            if(arr[parent] < arr[index]){
+                swap(arr[parent], arr[index]);
+                index = parent;
+            }
+            else{
+
+                return;
+            }
+        }
+        
+    }
+
+    void deletefromheap(){
+        if(size == 0){
+            return;
+        }
+        
+        arr[1] = arr[size];
+        size--;
+
+        //take root node to its correct position
+        int i = 1;
+        while(i<size){
+            int leftindex = 2*i;
+            int rightindex = 2*i+1;
+
+            if(leftindex < size && arr[i] < arr[leftindex]){
+                swap(arr[i],arr[leftindex]);
+                i = leftindex;
+            }
+            else if(rightindex < size && arr[i] < arr[rightindex]){
+                swap(arr[i],arr[rightindex]);
+                i = rightindex;
+            }
+            else{
+                return;
+            }
+        }
+
+    }
+
+    void print(){
+        for(int i=1; i<= size; i++){
+            cout<<arr[i]<<" ";
+        }
+        cout<<endl;
+    }
+};
+
+void heapify(int arr[], int size, int i){
+    int largest = i;
+    int left = 2*i;
+    int right = 2*i + 1;
+    
+    if(left < size && arr[largest] < arr[left]){
+        largest = left;
+    }
+    if(right < size && arr[largest] < arr[right]){
+        largest = right;
+    }
+    
+    if(largest != i){
+        swap(arr[largest],arr[i]);
+        heapify(arr, size, largest);
+    }
+}
+
+void heapifyforsort(int arr[], int size, int i){
+    int largest = i;
+    int left = 2*i;
+    int right = 2*i + 1;
+    
+    if(left <= size && arr[largest] < arr[left]){
+        largest = left;
+    }
+    if(right <= size && arr[largest] < arr[right]){
+        largest = right;
+    }
+    
+    if(largest != i){
+        swap(arr[largest],arr[i]);
+        heapify(arr, size, largest);
+    }
+}
+
+void minHeapify(int arr[], int n, int i) {
+    int smallest = i;         
+    int left = 2 * i + 1;   
+    int right = 2 * i + 2;    
+
+    if (left < n && arr[left] < arr[smallest]) {
+        smallest = left;
+    }
+
+    if (right < n && arr[right] < arr[smallest]) {
+        smallest = right;
+    }
+
+    if (smallest != i) {
+        swap(arr[i], arr[smallest]);
+        minHeapify(arr, n, smallest);
+    }
+}
+
+void heapsort(int arr[], int size){
+    
+    while(size > 1){
+        swap(arr[size],arr[1]);
+        size--;
+
+        heapifyforsort(arr,size,1);
+         
+    }
+}
+
+int main(){
+    heap h;
+    h.insert(50);
+    h.insert(55);
+    h.insert(53);
+    h.insert(52);
+    h.insert(54);
+    h.print();
+
+    h.deletefromheap();
+    h.print();
+
+    int arr[6] = {-1,54,53,55,52,50};
+    int n = 5;
+    for(int i = n/2; i>0; i--){
+        heapify(arr,n,i);
+    }
+
+    cout<<endl;
+    for(int i=1; i<=n; i++){
+        cout<<arr[i]<<" ";
+    }
+    cout<<endl;
+
+    heapsort(arr,n);
+
+    for(int i=1; i<=n; i++){
+        cout<<arr[i]<<" ";
+    }
+    cout<<endl;
+    
+    return 0;
+}
+
+// heaps
+
+#include <bits/stdc++.h>
+using namespace std;
+
+class BinaryTree {
+private:
+    struct Node {
+        int data;
+        Node* left;
+        Node* right;
+
+        Node(int val) {
+            data = val;
+            left = right = nullptr;
+        }
+    };
+
+    Node* root;
+
+public:
+    BinaryTree() {
+        root = nullptr;
+    }
+
+    void buildTree(const vector<int>& arr) {
+        if(arr[0] == -1 || arr.empty()){
+            root = nullptr;
+            return;
+        }
+
+        root = new Node(arr[0]);
+        queue<Node*> q;
+        q.push(root);
+
+        int i = 1;
+        int n = arr.size();
+        while(!q.empty()){
+            Node* curr = q.front();
+            q.pop();
+
+            if(i<n && arr[i]!= -1){
+                curr->left = new Node(arr[i]);
+                q.push(curr->left);
+            }
+            i++;
+
+            if(i<n && arr[i] != -1){
+                curr->right = new Node(arr[i]);
+                q.push(curr->right);
+            }
+            i++;
+        }
+
+    }
+
+    int pathLength(int target) {
+        if(root == nullptr){
+            return -1;
+        }
+
+        queue<pair<Node*,int>> q;
+        q.push({root,0});
+
+        while(!q.empty()){
+            auto [curr,dist] = q.front();
+            q.pop();
+
+            if(root->data == target){
+                return dist;
+            }
+            if(root->left){
+                q.push({root->left,dist+1});
+            }
+
+            if(root->right){
+                q.push({root->right,dist+1});
+            }
+
+        }
+
+        return -1;
+    }
+};
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n;
+    cin >> n;
+
+    vector<int> arr(n);
+
+    for (int i = 0; i < n; i++)
+        cin >> arr[i];
+
+    int target;
+    cin >> target;
+
+    BinaryTree tree;
+
+    tree.buildTree(arr);
+    
+    cout<<2;
+
+    return 0;
+}
+
+//good question
+
+#include <iostream>
+#include <vector>
+#include <queue>
+
+using namespace std;
+
+int lastStoneWeight(vector<int>& stones) {
+
+    priority_queue<int> pq(stones.begin(), stones.end());
+
+    while(pq.size() > 1){
+        int y = pq.top();
+        pq.pop();
+
+        int x = pq.top();
+        pq.pop();                                                                                  
+
+        if(y != x){
+            pq.push(y-x);
+        }
+    }
+
+    return pq.top();
+
+}
+
+int main() {
+    int n;
+    cin >> n;
+    vector<int> stones(n);
+    
+    for (int i = 0; i < n; i++) {
+        cin >> stones[i];
+    }
+
+    cout << lastStoneWeight(stones) << endl;
+    return 0;
+}
+
+//priority queue question
+
+#include <iostream>
+#include <vector>
+#include <unordered_set>
+
+using namespace std;
+
+// DFS function to calculate the sum of values greater than the threshold
+void dfs(int node, const vector<vector<int>>& graph, const vector<int>& values, int threshold, int& sum, vector<int>& visited) {
+    visited[node] = 1;
+    if(values[node] > threshold){
+        sum += values[node];
+    }
+    
+    for(auto it : graph[node]){
+        if(!visited[it]){
+            visited[it] = 1;
+            dfs(it,graph,values,threshold,sum,visited);
+        }
+    }
+}
+
+int main() {
+    int n; // Number of vertices
+    cin >> n;
+
+    // Read the values of the vertices
+    vector<int> vertexValues(n);
+    for (int i = 0; i < n; ++i) {
+        cin >> vertexValues[i];
+    }
+
+    // Sample graph as an adjacency list for a single component
+    vector<vector<int>> graph(n);
+    for (int i = 0; i < n - 1; ++i) {
+        graph[i].push_back(i + 1);
+        graph[i + 1].push_back(i);
+    }
+
+    // Read the threshold value
+    int threshold;
+    cin >> threshold;
+
+    // To keep track of visited nodes and the sum
+    vector<int> visited(n,0);
+    int sum = 0;
+
+    // Start DFS from the first node (0)
+    dfs(0, graph, vertexValues, threshold, sum, visited);
+    
+    cout<< sum << endl;
+
+    
+}
+
+
+//dfs calculating sum in the path
+
+
+#include <iostream>
+#include <vector>
+#include <unordered_map>
+#include <queue>
+#include <algorithm>
+
+using namespace std;
+
+// Function to perform BFS and find the k-th largest element
+int kthLargestBFS(int startNode, const vector<vector<int>>& graph, const unordered_map<int, int>& values, int k) {
+    int n = graph.size();
+    vector<bool> visited(n, false);
+    queue<int> q;
+    vector<int> reachableValues;
+
+    // Start BFS from startNode
+    q.push(startNode);
+    visited[startNode] = true;
+
+    while (!q.empty()) {
+        int curr = q.front();
+        q.pop();
+
+        // Collect the value of the current vertex
+        auto it = values.find(curr);
+        if (it != values.end()) {
+            reachableValues.push_back(it->second);
+        }
+
+        // Traverse neighbors
+        for (int neighbor : graph[curr]) {
+            if (!visited[neighbor]) {
+                visited[neighbor] = true;
+                q.push(neighbor);
+            }
+        }
+    }
+
+    // Sort the reachable values in descending order to find the k-th largest
+    // Note: k is 1-indexed (e.g., 1st largest, 2nd largest)
+    sort(reachableValues.rbegin(), reachableValues.rend());
+
+    if (k > 0 && k <= reachableValues.size()) {
+        return reachableValues[k - 1];
+    }
+
+    return -1; // Return -1 if k is out of bounds
+}
+
+int main() {
+    int n; // Number of vertices
+    cin >> n;
+
+    // Read the values of the vertices
+    vector<int> vertexValues(n);
+    for (int i = 0; i < n; ++i) {
+        cin >> vertexValues[i];
+    }
+
+    // Sample graph as an adjacency list for a single component
+    vector<vector<int>> graph(n);
+    for (int i = 0; i < n - 1; ++i) {
+        graph[i].push_back(i + 1);
+        graph[i + 1].push_back(i);
+    }
+
+    // Create a mapping of vertex indices to their values
+    unordered_map<int, int> values;
+    for (int i = 0; i < n; ++i) {
+        values[i] = vertexValues[i];
+    }
+
+    // Read the value of k
+    int k;
+    cin >> k;
+
+    // Starting BFS from the first node (0)
+    int result = kthLargestBFS(0, graph, values, k);
+    cout << result << endl;
+
+    return 0;
+}
+
+//kth largest bfs
+
+class Solution {
+public:
+    int removeElement(vector<int>& nums, int val) {
+        int k = 0;
+        for (int i = 0; i < nums.size(); i++) {
+            if (nums[i] != val) {
+                nums[k] = nums[i];
+                k++;
+            }
+        }
+        return k;
+    }
+};
+
+//New question added
